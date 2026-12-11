@@ -8,8 +8,8 @@ export const isWorkspaceMember = async (workspaceId, userId) => {
   }
 
   return Boolean(await Map.exists({
-    WorkspaceId: workspaceId,
-    UserId: userId
+    workspaceId,
+    userId
   }));
 };
 

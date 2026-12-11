@@ -3,6 +3,38 @@ import Task from "../models/Task.js";
 
 const router = Router();
 
+router.post("/", (req, res) => {
+    const {
+        title,
+        description = "",
+        status = "To do",
+        owner = "Admin",
+        priority = "Medium",
+        dueDate = ""
+    } = req.body || {};
+
+    if (typeof title !== "string" || !title.trim()) {
+        return res.status(400).json({ message: "Task title is required" });
+    }
+
+    Task.create({
+        title: title.trim(),
+        description,
+        status,
+        owner,
+        priority,
+        dueDate,
+        userId: req.user?.userId
+    })
+        .then((result) => res.status(201).json(result))
+        .catch((err) => {
+            if (err.name === "ValidationError") {
+                return res.status(400).json({ message: err.message });
+            }
+            return res.status(500).json({ message: "Could not create task", error: err.message });
+        });
+});
+
 router.get("/", (req, res) => {
     Task.find()
         .then((result) => {
@@ -72,7 +104,7 @@ router.post("/wsTask", (req, res) => {
         priority,
         dueDate,
         workspaceId,
-        taskVisibility: "Public",
+        taskVisibility: "public",
         userId: req.user?.userId || req.user?.id
     })
         .then((result) => {
